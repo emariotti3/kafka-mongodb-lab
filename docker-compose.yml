@@ -1,0 +1,20 @@
+services:
+    redpanda:
+        image: redpandadata/redpanda:latest
+        command: >
+            redpanda start --smp 1 --memory 512M --overprovisioned --node-id 0
+            --kafka-addr PLAINTEXT://0.0.0.0:9092
+            --advertise-kafka-addr PLAINTEXT://localhost:9092
+        ports: ['9092:9092']
+    mongo:
+        image: mongo:7
+        command: [ '--replSet', 'rs0', '--bind_ip_all' ]    # server: replica-set mode
+        ports: [ '27017:27017' ]
+
+    mongo-init:
+        image: mongo:7
+        depends_on: [ mongo ]
+        restart: on-failure
+        command: >                                         # client: create the config once
+            mongosh --host mongo --quiet --eval
+            "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) }"

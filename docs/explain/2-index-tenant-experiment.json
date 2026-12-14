@@ -1,0 +1,454 @@
+{
+    "explainVersion": "1",
+    "stages": [
+        {
+            "$cursor": {
+                "queryPlanner": {
+                    "namespace": "acmetest.OptimizeEvents",
+                    "indexFilterSet": false,
+                    "parsedQuery": {
+                        "$and": [
+                            {
+                                "experimentId": {
+                                    "$eq": "exp-1"
+                                }
+                            },
+                            {
+                                "tenantId": {
+                                    "$eq": "acme"
+                                }
+                            },
+                            {
+                                "ts": {
+                                    "$lt": 1796871718251
+                                }
+                            },
+                            {
+                                "ts": {
+                                    "$gte": 1796871118404
+                                }
+                            }
+                        ]
+                    },
+                    "queryHash": "ADBB3333",
+                    "planCacheKey": "D601DFBE",
+                    "optimizationTimeMillis": 0,
+                    "maxIndexedOrSolutionsReached": false,
+                    "maxIndexedAndSolutionsReached": false,
+                    "maxScansToExplodeReached": false,
+                    "winningPlan": {
+                        "stage": "PROJECTION_SIMPLE",
+                        "transformBy": {
+                            "experimentId": 1,
+                            "tenantId": 1,
+                            "type": 1,
+                            "userId": 1,
+                            "variant": 1,
+                            "_id": 0
+                        },
+                        "inputStage": {
+                            "stage": "FETCH",
+                            "filter": {
+                                "$and": [
+                                    {
+                                        "ts": {
+                                            "$lt": 1796871718251
+                                        }
+                                    },
+                                    {
+                                        "ts": {
+                                            "$gte": 1796871118404
+                                        }
+                                    }
+                                ]
+                            },
+                            "inputStage": {
+                                "stage": "IXSCAN",
+                                "keyPattern": {
+                                    "tenantId": 1,
+                                    "experimentId": 1
+                                },
+                                "indexName": "tenantId_1_experimentId_1",
+                                "isMultiKey": false,
+                                "multiKeyPaths": {
+                                    "tenantId": [],
+                                    "experimentId": []
+                                },
+                                "isUnique": false,
+                                "isSparse": false,
+                                "isPartial": false,
+                                "indexVersion": 2,
+                                "direction": "forward",
+                                "indexBounds": {
+                                    "tenantId": ["[\"acme\", \"acme\"]"],
+                                    "experimentId": ["[\"exp-1\", \"exp-1\"]"]
+                                }
+                            }
+                        }
+                    },
+                    "rejectedPlans": []
+                },
+                "executionStats": {
+                    "executionSuccess": true,
+                    "nReturned": 27,
+                    "executionTimeMillis": 1,
+                    "totalKeysExamined": 200,
+                    "totalDocsExamined": 200,
+                    "executionStages": {
+                        "stage": "PROJECTION_SIMPLE",
+                        "nReturned": 27,
+                        "executionTimeMillisEstimate": 0,
+                        "works": 201,
+                        "advanced": 27,
+                        "needTime": 173,
+                        "needYield": 0,
+                        "saveState": 1,
+                        "restoreState": 1,
+                        "isEOF": 1,
+                        "transformBy": {
+                            "experimentId": 1,
+                            "tenantId": 1,
+                            "type": 1,
+                            "userId": 1,
+                            "variant": 1,
+                            "_id": 0
+                        },
+                        "inputStage": {
+                            "stage": "FETCH",
+                            "filter": {
+                                "$and": [
+                                    {
+                                        "ts": {
+                                            "$lt": 1796871718251
+                                        }
+                                    },
+                                    {
+                                        "ts": {
+                                            "$gte": 1796871118404
+                                        }
+                                    }
+                                ]
+                            },
+                            "nReturned": 27,
+                            "executionTimeMillisEstimate": 0,
+                            "works": 201,
+                            "advanced": 27,
+                            "needTime": 173,
+                            "needYield": 0,
+                            "saveState": 1,
+                            "restoreState": 1,
+                            "isEOF": 1,
+                            "docsExamined": 200,
+                            "alreadyHasObj": 0,
+                            "inputStage": {
+                                "stage": "IXSCAN",
+                                "nReturned": 200,
+                                "executionTimeMillisEstimate": 0,
+                                "works": 201,
+                                "advanced": 200,
+                                "needTime": 0,
+                                "needYield": 0,
+                                "saveState": 1,
+                                "restoreState": 1,
+                                "isEOF": 1,
+                                "keyPattern": {
+                                    "tenantId": 1,
+                                    "experimentId": 1
+                                },
+                                "indexName": "tenantId_1_experimentId_1",
+                                "isMultiKey": false,
+                                "multiKeyPaths": {
+                                    "tenantId": [],
+                                    "experimentId": []
+                                },
+                                "isUnique": false,
+                                "isSparse": false,
+                                "isPartial": false,
+                                "indexVersion": 2,
+                                "direction": "forward",
+                                "indexBounds": {
+                                    "tenantId": ["[\"acme\", \"acme\"]"],
+                                    "experimentId": ["[\"exp-1\", \"exp-1\"]"]
+                                },
+                                "keysExamined": 200,
+                                "seeks": 1,
+                                "dupsTested": 0,
+                                "dupsDropped": 0
+                            }
+                        }
+                    }
+                }
+            },
+            "nReturned": 27,
+            "executionTimeMillisEstimate": 0
+        },
+        {
+            "$group": {
+                "_id": {
+                    "tenantId": "$tenantId",
+                    "experimentId": "$experimentId",
+                    "variant": "$variant",
+                    "userId": "$userId"
+                },
+                "exposedCount": {
+                    "$sum": {
+                        "$cond": [
+                            {
+                                "$eq": [
+                                    "$type",
+                                    {
+                                        "$const": "exposure"
+                                    }
+                                ]
+                            },
+                            {
+                                "$const": 1
+                            },
+                            {
+                                "$const": 0
+                            }
+                        ]
+                    }
+                },
+                "convertedCount": {
+                    "$sum": {
+                        "$cond": [
+                            {
+                                "$eq": [
+                                    "$type",
+                                    {
+                                        "$const": "conversion"
+                                    }
+                                ]
+                            },
+                            {
+                                "$const": 1
+                            },
+                            {
+                                "$const": 0
+                            }
+                        ]
+                    }
+                }
+            },
+            "maxAccumulatorMemoryUsageBytes": {
+                "exposedCount": 1632,
+                "convertedCount": 1632
+            },
+            "totalOutputDataSizeBytes": 9962,
+            "usedDisk": false,
+            "spills": 0,
+            "spilledDataStorageSize": 0,
+            "numBytesSpilledEstimate": 0,
+            "spilledRecords": 0,
+            "nReturned": 17,
+            "executionTimeMillisEstimate": 0
+        },
+        {
+            "$group": {
+                "_id": {
+                    "tenantId": "$_id.tenantId",
+                    "experimentId": "$_id.experimentId",
+                    "variant": "$_id.variant"
+                },
+                "convertedUsers": {
+                    "$sum": {
+                        "$cond": [
+                            {
+                                "$gt": [
+                                    "$convertedCount",
+                                    {
+                                        "$const": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "$const": 1
+                            },
+                            {
+                                "$const": 0
+                            }
+                        ]
+                    }
+                },
+                "exposedUsers": {
+                    "$sum": {
+                        "$cond": [
+                            {
+                                "$gt": [
+                                    "$exposedCount",
+                                    {
+                                        "$const": 0
+                                    }
+                                ]
+                            },
+                            {
+                                "$const": 1
+                            },
+                            {
+                                "$const": 0
+                            }
+                        ]
+                    }
+                }
+            },
+            "maxAccumulatorMemoryUsageBytes": {
+                "convertedUsers": 192,
+                "exposedUsers": 192
+            },
+            "totalOutputDataSizeBytes": 1108,
+            "usedDisk": false,
+            "spills": 0,
+            "spilledDataStorageSize": 0,
+            "numBytesSpilledEstimate": 0,
+            "spilledRecords": 0,
+            "nReturned": 2,
+            "executionTimeMillisEstimate": 0
+        },
+        {
+            "$project": {
+                "variant": "$_id.variant",
+                "convertedUsers": "$convertedUsers",
+                "exposedUsers": "$exposedUsers",
+                "conversionRate": {
+                    "$cond": [
+                        {
+                            "$eq": [
+                                "$exposedUsers",
+                                {
+                                    "$const": 0
+                                }
+                            ]
+                        },
+                        {
+                            "$const": 0
+                        },
+                        {
+                            "$divide": ["$convertedUsers", "$exposedUsers"]
+                        }
+                    ]
+                },
+                "_id": false
+            },
+            "nReturned": 2,
+            "executionTimeMillisEstimate": 0
+        }
+    ],
+    "serverInfo": {
+        "host": "f440fa8fd689",
+        "port": 27017,
+        "version": "7.0.50",
+        "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+    },
+    "serverParameters": {
+        "internalQueryFacetBufferSizeBytes": 104857600,
+        "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+        "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+        "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+        "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+        "internalQueryProhibitBlockingMergeOnMongoS": 0,
+        "internalQueryMaxAddToSetBytes": 104857600,
+        "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+        "internalQueryFrameworkControl": "forceClassicEngine"
+    },
+    "command": {
+        "aggregate": "OptimizeEvents",
+        "pipeline": [
+            {
+                "$match": {
+                    "tenantId": "acme",
+                    "experimentId": "exp-1",
+                    "ts": {
+                        "$gte": 1796871118404,
+                        "$lt": 1796871718251
+                    }
+                }
+            },
+            {
+                "$group": {
+                    "_id": {
+                        "tenantId": "$tenantId",
+                        "experimentId": "$experimentId",
+                        "variant": "$variant",
+                        "userId": "$userId"
+                    },
+                    "exposedCount": {
+                        "$sum": {
+                            "$cond": [
+                                {
+                                    "$eq": ["$type", "exposure"]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    },
+                    "convertedCount": {
+                        "$sum": {
+                            "$cond": [
+                                {
+                                    "$eq": ["$type", "conversion"]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                "$group": {
+                    "_id": {
+                        "tenantId": "$_id.tenantId",
+                        "experimentId": "$_id.experimentId",
+                        "variant": "$_id.variant"
+                    },
+                    "convertedUsers": {
+                        "$sum": {
+                            "$cond": [
+                                {
+                                    "$gt": ["$convertedCount", 0]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    },
+                    "exposedUsers": {
+                        "$sum": {
+                            "$cond": [
+                                {
+                                    "$gt": ["$exposedCount", 0]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                "$project": {
+                    "_id": 0,
+                    "variant": "$_id.variant",
+                    "convertedUsers": "$convertedUsers",
+                    "exposedUsers": "$exposedUsers",
+                    "conversionRate": {
+                        "$cond": {
+                            "if": {
+                                "$eq": ["$exposedUsers", 0]
+                            },
+                            "then": 0,
+                            "else": {
+                                "$divide": ["$convertedUsers", "$exposedUsers"]
+                            }
+                        }
+                    }
+                }
+            }
+        ],
+        "cursor": {},
+        "$db": "acmetest"
+    },
+    "ok": 1
+}
